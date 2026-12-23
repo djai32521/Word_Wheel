@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>워드 휠 — Google AI Studio(Gemini)가 만드는 원형 글자판 십자말풀이 게임</title>
+<meta name="description" content="원형 글자판을 스와이프해 단어를 만들고 십자말풀이 칸을 채우는 무료 웹 단어 게임. Gemini가 테마별 글자판·단어·단서를 만들고, 숨은 단어도 AI가 판정합니다. 한국어(음절)·영어 지원, 설치 없음.">
+<meta name="keywords" content="워드 휠, 단어 게임, 십자말풀이, 낱말 퍼즐, 단어 퍼즐, 웹 게임, Google AI Studio, Gemini API, AI 게임, word wheel, word puzzle, crossword">
+<link rel="canonical" href="https://djai32521.github.io/Word_Wheel/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="워드 휠 — Gemini가 만드는 원형 글자판 십자말풀이">
+<meta property="og:description" content="글자판을 쓱 그어 단어를 만들면 십자말 칸이 채워져요. 테마만 적으면 Gemini가 새 레벨을 만들어 줍니다.">
+<meta property="og:url" content="https://djai32521.github.io/Word_Wheel/">
+<meta property="og:image" content="https://djai32521.github.io/Word_Wheel/og.png">
+<meta name="theme-color" content="#16324f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎡</text></svg>">
+<link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"VideoGame","name":"워드 휠 (Word Wheel)","url":"https://djai32521.github.io/Word_Wheel/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["ko","en"],"genre":"Word puzzle","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"원형 글자판을 스와이프해 십자말풀이를 채우는 단어 게임. Google AI Studio의 Gemini API가 테마별 레벨(글자·단어·단서)을 구조화 출력으로 생성하고 숨은 단어를 판정합니다."}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">🎡</span><div><b data-i18n="appName">워드 휠</b><small data-i18n="tagline">Google AI Studio · Gemini가 만드는 십자말 단어 게임</small></div></div>
+  <div class="tools">
+    <span id="demoBadge" class="badge" hidden>DEMO</span>
+    <span class="coins" title="coins">🪙 <b id="coins">0</b></span>
+    <button id="soundBtn" class="ghost icon" aria-label="sound">🔊</button>
+    <button id="langBtn" class="ghost" aria-label="language">EN</button>
+    <button id="keyBtn" class="ghost" data-i18n="apiKey">API 키</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="boardCol">
+    <div class="lvbar">
+      <button id="prevBtn" class="ghost icon" aria-label="prev">◀</button>
+      <div class="lvinfo"><small id="lvNo">LEVEL 1</small><b id="lvTitle">—</b></div>
+      <button id="nextLvBtn" class="ghost icon" aria-label="next">▶</button>
+      <div class="found"><span data-i18n="found">찾은 단어</span> <b id="foundCnt">0/0</b></div>
+    </div>
+    <div class="gridWrap" id="gridWrap"><div id="grid" class="grid"></div></div>
+    <div class="clues card">
+      <div class="head"><h3 data-i18n="clues">🔎 단서 (Gemini)</h3><small class="muted" id="bonusInfo"></small></div>
+      <ol id="clueList" class="clueList"></ol>
+    </div>
+  </section>
+
+  <section class="wheelCol">
+    <div class="preview" id="preview">&nbsp;</div>
+    <div class="wheelBox" id="wheelBox">
+      <svg id="wire" class="wire"></svg>
+      <div id="wheel" class="wheel"></div>
+      <button id="shuffleBtn" class="hub" aria-label="shuffle" title="shuffle">🔀</button>
+    </div>
+    <div class="wbtns">
+      <button id="hintBtn" class="ghost" data-i18n="hint">💡 힌트 (20🪙)</button>
+      <button id="clearBtn" class="ghost" data-i18n="clear">⌫ 지우기</button>
+      <button id="enterBtn" class="primary" data-i18n="enter">✔ 제출</button>
+    </div>
+    <p class="muted small center" data-i18n="howShort">글자를 이어 그어서 단어 만들기 · 탭으로 하나씩 고르고 ✔ 제출도 OK · 키보드: 글자/숫자 키, Enter, Backspace</p>
+    <div class="card gen">
+      <div class="kick" data-i18n="kick">AI STUDIO 게임 · 원형 글자판 십자말</div>
+      <h3 data-i18n="genTitle">✨ Gemini에게 새 레벨 주문</h3>
+      <div class="genrow"><input id="themeIn" data-i18n-ph="themePh" placeholder="테마 (예: 크리스마스, 바다 여행)"><button id="genBtn" class="primary" data-i18n="gen">만들기</button></div>
+      <p id="genMsg" class="muted small" data-i18n="genHelp">Gemini가 글자판·단어·단서를 만들고, 앱이 글자판으로 만들 수 있는 단어만 골라 십자말로 배치해요.</p>
+    </div>
+  </section>
+</main>
+
+<section id="winScr" class="overlay" hidden>
+  <div class="panel">
+    <div class="kick" data-i18n="cleared">레벨 클리어!</div>
+    <h1 id="winTitle">—</h1>
+    <div class="stars" id="stars">★★★</div>
+    <div class="kpis" id="winKpis"></div>
+    <div class="card review">
+      <div class="head"><h3 data-i18n="coachTitle">🧑‍🏫 AI 단어 코치</h3><button id="coachBtn" class="primary sm" data-i18n="coachGet">한마디 듣기</button></div>
+      <div id="coachOut" class="muted" data-i18n="coachEmpty">버튼을 누르면 Gemini가 이번 레벨의 단어 뜻·어원 이야기와 다음 레벨 팁을 알려 줘요.</div>
+    </div>
+    <div class="row"><button id="nextBtn" class="primary big" data-i18n="next">▶ 다음 레벨</button></div>
+  </div>
+</section>
+
+<footer class="foot">
+  <span data-i18n="foot">API 키는 이 브라우저(localStorage)에만 저장되며 Google Gemini API 외 어디에도 전송되지 않습니다.</span>
+  <a href="https://github.com/djai32521/Word_Wheel" target="_blank" rel="noopener">GitHub</a>
+</footer>
+
+<dialog id="keyDlg">
+  <form method="dialog">
+    <h3 data-i18n="keyTitle">Gemini API 키 설정</h3>
+    <p class="muted" data-i18n="keyHelp">Google AI Studio(aistudio.google.com) → Get API key에서 무료로 발급받을 수 있습니다. 키가 없어도 내장 레벨 12개는 바로 플레이할 수 있어요.</p>
+    <label>API Key<input id="keyIn" type="password" placeholder="AIza..." autocomplete="off"></label>
+    <label><span data-i18n="model">모델</span>
+      <select id="modelSel">
+        <option value="gemini-4-neon" data-i18n="mNeon">gemini-4-neon (기본 · 빠름)</option>
+        <option value="gemini-4-carbon" data-i18n="mCarbon">gemini-4-carbon (최고 성능)</option>
+        <option value="gemini-helium" data-i18n="mHelium">gemini-helium (가벼움)</option>
+        <option value="custom" data-i18n="mCustom">직접 입력…</option>
+      </select>
+    </label>
+    <label id="customWrap" hidden><span data-i18n="modelName">모델 이름</span><input id="modelIn" placeholder="gemini-..." autocomplete="off"></label>
+    <div class="row end"><button value="cancel" class="ghost" data-i18n="cancel">취소</button><button id="keySave" value="ok" class="primary" data-i18n="save">저장</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast"></div>
+<script src="levels.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
